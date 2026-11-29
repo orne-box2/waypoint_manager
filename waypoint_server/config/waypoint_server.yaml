@@ -27,7 +27,8 @@ waypoints_file: $(find waypoint_server)/config/waypoints/tsukuba261003_edited_2.
 #route_file: $(find waypoint_server)/config/routes/25_open.yaml
 #route_file: $(find waypoint_server)/config/routes/20250823_tsuda_ch.yaml
 #route_file: $(find waypoint_server)/config/routes/1m.yaml
-route_file: $(find waypoint_server)/config/routes/tsukuba261003.yaml
+#route_file: $(find waypoint_server)/config/routes/tsukuba261003.yaml
+route_file: $(find waypoint_server)/config/routes/tsukuba261003_edited_2.yaml
 #route_file: $(find waypoint_server)/config/routes/tsukuba26_1.yaml
 #route_file: $(find waypoint_server)/config/routes/tsukuba26_2.yaml
 #route_file: $(find waypoint_server)/config/routes/tsukuba26_3.yaml
