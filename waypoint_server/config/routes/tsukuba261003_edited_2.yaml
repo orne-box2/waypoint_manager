@@ -85,12 +85,15 @@ waypoint_server:
       - registed_joy_d88e3f21534944b0b6e4c2a56cb551d3
       - registed_joy_5d720a980f87466fa8a5c66438f150a1
       - registed_joy_c60f0137436c49f6bdf5a928f56f2c1f
+      - registed_joy_117489a8588f80f351cff08ba77a8ec9
       - registed_joy_c86f2249ac594794b88b5c14fe297bd5
       - registed_joy_c3e4411144884d2b888536f422a4c062
       - registed_joy_2adeafc450124f479a0990a469ad8d36
       - registed_joy_37d81909531d43838625ef4ff624a072
+      - registed_joy_88167b6d72de47b88f441a200422c21b
       - registed_joy_779cb401ebaf4aafb8cfe76c7a04aae3
       - registed_joy_06042332905547e2a3903860116b3bda
+      - registed_joy_a0a0a5d95563460e92820d9930f6e53a
       - registed_joy_32550902ff434a778462f84eea6846ac
       - registed_joy_3d4524dbbe9e47d2bb1fcf4c8aaef73f
       - registed_joy_0f357d35e3964c25adafcaea3d6821d7
@@ -253,6 +256,7 @@ waypoint_server:
       - registed_joy_eed9ad93026448b8b89c4f09b1393a58
       - registed_joy_41b525f769ef421badb02c9873bfdce0
       - registed_joy_2473f71e42304a13a002bea97a560a98
+      - registed_joy_928b6e7236bf483abef908d1c1d76f19
       - registed_joy_11b3dde3fd8747bba188ddba5470e2f9
       - registed_joy_0d750d61980041f794e52e8f2f6dab17
       - registed_joy_9e2f5603b8764f168b1a2843caccfb9f
@@ -500,6 +504,7 @@ waypoint_server:
       - registed_joy_d40c71cab23342638c1b9235fe67035c
       - registed_joy_2b2bb1959db94e8783bf3fd6ec83617a
       - registed_joy_8be1b283185d4fcb96006728a35aee1d
+      - registed_joy_9e5b262ebdbc4f4da6216f671d9af891
       - registed_joy_9312c40c0ad143bfb2ca61a6d89e5158
       - registed_joy_218ef6e6aca042b481faf49f275a0ccd
       - registed_joy_4181915f319e4f398fa2a413b270da09

@@ -1142,8 +1142,8 @@ waypoint_server:
         z: -0.8541909
     - id: registed_joy_0f357d35e3964c25adafcaea3d6821d7
       position:
-        x: -62.11198
-        y: -24.08598
+        x: -62.03693
+        y: -24.14951
         z: -3
       euler_angles:
         x: 0
@@ -2549,8 +2549,8 @@ waypoint_server:
         z: -0.8106073
     - id: registed_joy_c60f0137436c49f6bdf5a928f56f2c1f
       position:
-        x: -9.458405
-        y: -96.52303
+        x: -9.607062
+        y: -96.67102
         z: -3
       euler_angles:
         x: 0
@@ -3701,8 +3701,8 @@ waypoint_server:
         z: 2.953111
     - id: registed_joy_3d4524dbbe9e47d2bb1fcf4c8aaef73f
       position:
-        x: -61.35154
-        y: -24.96829
+        x: -60.43187
+        y: -26.31346
         z: -3
       euler_angles:
         x: 0
@@ -4049,8 +4049,8 @@ waypoint_server:
         z: 2.136443
     - id: registed_joy_c86f2249ac594794b88b5c14fe297bd5
       position:
-        x: -11.76189
-        y: -90.33374
+        x: -12.27922
+        y: -90.22756
         z: -3
       euler_angles:
         x: 0
@@ -5193,3 +5193,48 @@ waypoint_server:
         x: 0
         y: 0
         z: -2.517009
+    - id: registed_joy_88167b6d72de47b88f441a200422c21b
+      position:
+        x: -20.5254
+        y: -73.10585
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 2.209487
+    - id: registed_joy_a0a0a5d95563460e92820d9930f6e53a
+      position:
+        x: -47.60602
+        y: -40.54227
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 2.294605
+    - id: registed_joy_928b6e7236bf483abef908d1c1d76f19
+      position:
+        x: -288.4347
+        y: 217.3048
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 0.7555134
+    - id: registed_joy_9e5b262ebdbc4f4da6216f671d9af891
+      position:
+        x: -128.7199
+        y: 52.59394
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: -0.8427321
+    - id: registed_joy_117489a8588f80f351cff08ba77a8ec9
+      position:
+        x: -11.05205
+        y: -94.03887
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 1.833058
