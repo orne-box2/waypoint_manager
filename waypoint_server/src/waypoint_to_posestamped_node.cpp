@@ -258,6 +258,7 @@ struct ObstacleTrackingSettings {
 class Controller {
 public:
     const ObstacleTrackingSettings obstacle_tracking{};
+    bool use_static_map=true;
     std::map<std::string,double> p{
         {"max_speed",.3},{"max_angular",.4},{"lookahead",.7},
         {"detection_distance",1},{"detection_half_width",.8},
@@ -308,6 +309,10 @@ public:
         if (parameters&&!parameters.IsNull()&&!parameters.IsMap()) throw std::invalid_argument("queue_wait parameters must be a map");
         for (const auto& value:parameters) {
             auto key=value.first.as<std::string>();
+            if (key=="use_static_map") {
+                use_static_map=value.second.as<bool>();
+                continue;
+            }
             if (!p.count(key)) throw std::invalid_argument("Unknown queue parameter: "+key);
             p[key]=value.second.as<double>();
         }
@@ -1306,6 +1311,7 @@ class Node {
         }
     }
     void onMap(const std::string& key,const nav_msgs::OccupancyGrid::ConstPtr& msg) {
+        if (key=="constraint"&&controller&&!controller->use_static_map) return;
         const double stamp=msg->header.stamp.toSec(),now=ros::Time::now().toSec();
         try {
             if (stamp>now+.05) return;
@@ -1397,10 +1403,12 @@ class Node {
             pose={t.getOrigin().x(),t.getOrigin().y(),tf::getYaw(t.getRotation())}; pose_stamp=t.stamp_.toSec(); pose_valid=true;
         } catch (const std::exception&) {}
         std::function<bool(queue_wait::Pose,const std::vector<queue_wait::Point>&)> collision;
-        if (!waiting_for_live_local_update&&maps.count("local")&&maps.count("constraint")) try {
+        const bool use_static_map=controller->use_static_map;
+        if (!waiting_for_live_local_update&&maps.count("local")&&(!use_static_map||maps.count("constraint"))) try {
             struct CollisionGrid { std::string name; std::shared_ptr<queue_wait::Grid> grid; queue_wait::Pose offset; };
             std::vector<CollisionGrid> grids;
             for (const auto& m:maps) {
+                if (m.first=="constraint"&&!use_static_map) continue;
                 auto offset=transform(m.second.frame,frame,ros::Time(0));
                 grids.push_back({m.first,m.second.grid,offset});
                 if (m.first=="constraint") {
