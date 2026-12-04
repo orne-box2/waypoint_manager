@@ -2754,9 +2754,6 @@ waypoint_server:
         x: 0
         y: 0
         z: -2.452115
-      properties:
-        - key: stop
-          value: true
     - id: registed_joy_575838dba62c491088946fbc9c3ef42d
       position:
         x: -300.2022
@@ -3648,9 +3645,6 @@ waypoint_server:
         x: 0
         y: 0
         z: 2.785963
-      properties:
-        - key: stop
-          value: true
     - id: registed_joy_8c78168c52af4d84931d4a85ac28bcf0
       position:
         x: -380.9248

@@ -98,7 +98,8 @@ namespace waypoint_server {
 
             ros::ServiceClient clear_costmap_service,
                                queue_release_service,
-                               queue_check_stop_service;
+                               queue_check_stop_service,
+                               queue_advance_service;
 
             NodeParameters param;
 
@@ -112,6 +113,7 @@ namespace waypoint_server {
             ros::Subscriber queue_hold_subscriber;
             ros::Subscriber queue_active_subscriber;
             std::string reached_stop_waypoint;
+            bool approveQueueAdvance(const std::string &identity);
 
             // TODO Change message type
             void isReachedGoal(const std_msgs::Bool::ConstPtr &),
@@ -425,6 +427,7 @@ namespace waypoint_server {
         clear_costmap_service = private_nh.serviceClient<std_srvs::Empty>(param.clear_costmap_srv);
         queue_release_service = nh.serviceClient<std_srvs::Trigger>("/queue_wait/release");
         queue_check_stop_service = nh.serviceClient<std_srvs::Trigger>("/queue_wait/check_waypoint_stop");
+        queue_advance_service = nh.serviceClient<std_srvs::Trigger>("/queue_wait/advance");
 
         is_cancel.store(true);
         running_publisher = private_nh.advertise<std_msgs::Bool>("running", 1, true);
@@ -464,8 +467,15 @@ namespace waypoint_server {
         subscribers_thread.join();
     }
 
+    bool Node::approveQueueAdvance(const std::string &identity) {
+        std_srvs::Trigger advance;
+        return queue_advance_service.call(advance) && advance.response.success &&
+               advance.response.message == identity;
+    }
+
     void Node::isReachedGoal(const std_msgs::Bool::ConstPtr &msg) {
-        if (queue_hold.load()) {
+        const bool in_queue = queue_active.load();
+        if (!in_queue && queue_hold.load()) {
             return;
         }
         if(router.isEmpty()) {
@@ -478,15 +488,15 @@ namespace waypoint_server {
         if(!msg->data) {
             return;
         }
-        ROS_INFO(
-            "Goal reached %s from waypoint_server_node",
-            router.getIndex().c_str()
-        );
-        if(waypoint_map[router.getIndex()].properties["stop"] == "true") {
+        const auto identity = router.getIndex();
+        if(waypoint_map[identity].properties["stop"] == "true") {
+            if (queue_hold.load()) return;
             ROS_INFO("Current waypoint properties stop is true");
             ROS_INFO("Please call the ~/next_waypoint service");
             return;
         }
+        if (in_queue && !approveQueueAdvance(identity)) return;
+        ROS_INFO("Goal reached %s from waypoint_server_node", identity.c_str());
         if(!router.forwardIndex()) {
             ROS_WARN("Not found next index for route");
             is_cancel.store(true);
@@ -710,13 +720,22 @@ namespace waypoint_server {
         std_srvs::TriggerResponse &response
     ) {
         ROS_INFO("Called nextWaypoint()");
-        if (queue_hold.load()) {
-            if (!param.enable_loop && (router.isEmpty() || router.getIndex() == router.data().back())) {
+        const bool in_queue = queue_active.load();
+        const bool held = queue_hold.load();
+        if ((in_queue || held) && !param.enable_loop &&
+            (router.isEmpty() || router.getIndex() == router.data().back())) {
+            response.success = false;
+            response.message = "No next waypoint";
+            ROS_WARN("%s", response.message.c_str());
+            return true;
+        }
+        if (in_queue && !router.isEmpty() && waypoint_map[router.getIndex()].properties["stop"] != "true") {
+            if (!approveQueueAdvance(router.getIndex())) {
                 response.success = false;
-                response.message = "No next waypoint";
-                ROS_WARN("%s", response.message.c_str());
+                response.message = "Queue hold: waiting for permission to advance";
                 return true;
             }
+        } else if (held) {
             std_srvs::Trigger release;
             if (!queue_release_service.call(release) || !release.response.success) {
                 response.success = false;

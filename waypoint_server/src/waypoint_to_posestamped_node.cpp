@@ -121,12 +121,13 @@ struct Path {
         throw std::logic_error("Empty path");
     }
 };
-struct Waypoint { Point position; bool stop; };
+struct Waypoint { Point position; bool stop; double goal_radius; };
 struct Zone {
-    std::string name,stop_id; std::set<std::string> ids; Path path;
-    Point line,stop_goal; double line_yaw;
+    std::string name,end_id; std::set<std::string> ids; Path path;
+    Point line,end_goal; double line_yaw;
     std::map<std::string,Point> stop_waypoints;
-    bool has_stop_line;
+    bool has_stop_line,stop_at_end;
+    double goal_radius;
 };
 std::vector<Zone> loadZones(const YAML::Node& config,const std::vector<std::string>& route,
                            const std::map<std::string,Waypoint>& waypoints) {
@@ -149,14 +150,17 @@ std::vector<Zone> loadZones(const YAML::Node& config,const std::vector<std::stri
             const auto& waypoint=waypoints.at(route[i]);
             if (waypoint.stop) stops.emplace(route[i],waypoint.position);
         }
-        if (!waypoints.at(end).stop) throw std::invalid_argument("Queue end waypoint needs stop: true");
+        const auto& endpoint=waypoints.at(end);
+        if (!endpoint.stop&&(!std::isfinite(endpoint.goal_radius)||endpoint.goal_radius<=0))
+            throw std::invalid_argument("Queue end waypoint needs a positive goal radius");
         std::vector<Point> points;
         for (auto i=std::max<decltype(begin)>(0,begin-2);i<=finish;++i)
             points.push_back(waypoints.at(route[i]).position);
         const auto line=area["stop_line"];
         bool has_stop_line=line&&!line.IsNull();
-        Point p{},goal=waypoints.at(end).position; double yaw=0;
+        Point p{},goal=endpoint.position; double yaw=0;
         if (has_stop_line) {
+            if (!endpoint.stop) throw std::invalid_argument("An explicit stop_line needs stop: true at the queue end");
             if (!line.IsMap()) throw std::invalid_argument("stop_line must contain point and yaw");
             auto point=line["point"];
             if (!point.IsSequence()||point.size()!=2) throw std::invalid_argument("stop_line.point needs [x,y]");
@@ -167,7 +171,8 @@ std::vector<Zone> loadZones(const YAML::Node& config,const std::vector<std::stri
             if (signedDistance(approach)>=0||signedDistance(goal)>=0)
                 throw std::invalid_argument("Approach and stop goal must be before the stop line");
         }
-        zones.push_back({area["name"].as<std::string>(),end,ids,Path(points),p,goal,yaw,std::move(stops),has_stop_line});
+        zones.push_back({area["name"].as<std::string>(),end,ids,Path(points),p,goal,yaw,
+                         std::move(stops),has_stop_line,endpoint.stop,endpoint.goal_radius});
     }
     return zones;
 }
@@ -874,9 +879,9 @@ public:
             } else clear_since=NAN;
         }
         double remaining=boundary(*pose);
-        if (remaining<=p["stop_margin"]+.03||
+        if (z.stop_at_end&&(remaining<=p["stop_margin"]+.03||
             (!z.has_stop_line&&q.along>=z.path.length)||
-            (identity==z.stop_id&&std::hypot(pose->x-z.stop_goal.x,pose->y-z.stop_goal.y)<=p["stop_goal_radius"]))
+            (identity==z.end_id&&std::hypot(pose->x-z.end_goal.x,pose->y-z.end_goal.y)<=p["stop_goal_radius"])))
             line_reached=true;
         if (!released&&line_reached) {
             detour.reset(); resetBlocked();
@@ -885,7 +890,7 @@ public:
         }
         double target_end=z.path.length,stop_remaining=z.has_stop_line?INFINITY:z.path.length-q.along;
         auto stop=z.stop_waypoints.find(identity);
-        if (identity!=z.stop_id&&stop!=z.stop_waypoints.end()) {
+        if (identity!=z.end_id&&stop!=z.stop_waypoints.end()) {
             target_end=z.path.project(stop->second).along;
             stop_remaining=target_end-q.along;
             if (stop_remaining<=0||std::hypot(pose->x-stop->second.x,pose->y-stop->second.y)<=p["stop_goal_radius"])
@@ -905,14 +910,21 @@ public:
         if (rejoining&&gap<p["resume_distance"]) pause();
         if (rejoining&&waiting) return hold("QUEUE_WAIT");
         if (waiting) return waitForDetour(now,*pose,*scan,collision,target_end,gap,"QUEUE_WAIT");
+        double queue_limit=INFINITY;
+        for (const auto& limit:queue_limits) queue_limit=std::min(queue_limit,limit.second);
+        const double queue_gap=queue_limit-obstacleWindow(*pose).front;
+        if (!z.stop_at_end&&identity==z.end_id&&!rejoining&&
+            std::min(gap,queue_gap)>=p["detection_distance"]) {
+            const double radius=std::min(p["stop_goal_radius"],z.goal_radius);
+            if (q.along>=z.path.length-radius&&std::hypot(pose->x-z.end_goal.x,pose->y-z.end_goal.y)<radius)
+                return hold("QUEUE_END_REACHED");
+        }
         auto target=z.path.pointAt(std::min(q.along+p["lookahead"],target_end));
         double error=wrap(std::atan2(target.y-pose->y,target.x-pose->x)-pose->yaw);
         double angular=std::max(-p["max_angular"],std::min(p["max_angular"],1.5*error));
         double available=std::max(0.0,std::min(remaining-p["stop_margin"],gap-p["detection_distance"]));
         available=std::max(0.0,std::min(available,stop_remaining));
-        double queue_limit=INFINITY;
-        for (const auto& limit:queue_limits) queue_limit=std::min(queue_limit,limit.second);
-        available=std::max(0.0,std::min(available,queue_limit-obstacleWindow(*pose).front));
+        available=std::max(0.0,std::min(available,queue_gap));
         double speed=std::min(p["max_speed"],std::sqrt(2*p["deceleration"]*available));
         speed=std::min(speed,available/approachTime());
         speed*=std::max(0.0,std::cos(error)); if (std::abs(error)>.6) speed=0;
@@ -1005,7 +1017,7 @@ class Node {
     ros::Publisher goal_pub,cmd_pub,cancel_pub,active_pub,hold_pub,state_pub,detection_pub,path_pub;
     std::vector<ros::Subscriber> subscribers;
     ros::Subscriber accepted_goal_sub,local_map_sub;
-    ros::Timer timer; ros::ServiceServer release_service,check_waypoint_stop_service;
+    ros::Timer timer; ros::ServiceServer release_service,check_waypoint_stop_service,advance_service;
     bool queue_enabled=false,running=false,was_active=false,config_ready=false;
     bool route_ready=false,waypoints_ready=false,waypoint_ready=false,scan_valid=false,fault=false;
     bool normal_goal_sent=false,goal_pending=true,front_stop=false,waypoint_frame_valid=false,running_known=false;
@@ -1022,6 +1034,7 @@ class Node {
     sensor_msgs::LaserScan::ConstPtr latest_scan;
     std::set<uint64_t> goal_requests;
     double scan_stamp=NAN;
+    float default_goal_radius;
     ros::WallTime next_initialization;
     ros::WallTime next_local_snapshot;
     std::optional<uint32_t> local_patch_sequence;
@@ -1221,14 +1234,25 @@ class Node {
         std::map<std::string,queue_wait::Waypoint> updated;
         for (const auto& w:msg->waypoints) {
             bool is_stop=false;
-            for (const auto& p:w.properties) if (p.name=="stop") is_stop=(p.data=="true");
-            updated[w.identity]={{w.pose.position.x,w.pose.position.y},is_stop};
+            double goal_radius=default_goal_radius;
+            for (const auto& p:w.properties) {
+                if (p.name=="stop") is_stop=(p.data=="true");
+                if (p.name=="goal_radius") {
+                    try { goal_radius=std::stof(p.data); }
+                    catch (const std::exception&) { goal_radius=0; }
+                }
+            }
+            updated[w.identity]={{w.pose.position.x,w.pose.position.y},is_stop,std::isfinite(goal_radius)?goal_radius:0};
         }
         bool changed=waypoints.size()!=updated.size();
         for (const auto& w:updated) {
             auto old=waypoints.find(w.first);
             if (old==waypoints.end()||old->second.position.x!=w.second.position.x||
                 old->second.position.y!=w.second.position.y||old->second.stop!=w.second.stop) changed=true;
+        }
+        if (controller&&!changed) {
+            for (const auto& zone:controller->zones)
+                if (!zone.stop_at_end&&updated.at(zone.end_id).goal_radius!=zone.goal_radius) changed=true;
         }
         if (controller&&changed) fail("Waypoints changed; restart with the new route/config");
         waypoints=std::move(updated); waypoints_ready=true; initialize();
@@ -1240,7 +1264,7 @@ class Node {
         if (fault) return;
         if (controller) {
             controller->waypoint(msg->identity);
-            if (controller->fault) { fail("Waypoint changed before operator release"); return; }
+            if (controller->fault) { fail("Waypoint changed before the queue area was released"); return; }
         }
         if (queueTarget()&&!was_active) {
             cancel(); if (running) stop(); was_active=true;
@@ -1387,7 +1411,8 @@ class Node {
             if (!std::isfinite(blocked_since)||now<blocked_since) blocked_since=now;
             if (!snapshot_requested_for_block&&now-blocked_since>=1)
                 snapshot_requested_for_block=requestLocalSnapshot(now);
-        } else if (result.linear!=0||result.angular!=0||result.state=="STOP_LINE"||result.state=="STOP_WAYPOINT") {
+        } else if (result.linear!=0||result.angular!=0||result.state=="STOP_LINE"||result.state=="STOP_WAYPOINT"||
+                   result.state=="QUEUE_END_REACHED") {
             blocked_since=NAN;
             snapshot_requested_for_block=false;
         }
@@ -1578,12 +1603,27 @@ class Node {
         }
         return true;
     }
+    bool advance(std_srvs::Trigger::Request&,std_srvs::Trigger::Response& response) {
+        if (!controller||fault||!running||front_stop||!navigation_ready||controller->zone<0) return true;
+        const auto& zone=controller->zones[controller->zone];
+        if (zone.stop_waypoints.count(current_waypoint.identity)) return true;
+        if (current_waypoint.identity==zone.end_id) {
+            if (!controller->released&&controller->last.state!="QUEUE_END_REACHED") return true;
+            const auto result=decision(ros::Time::now().toSec());
+            if (result.state!="QUEUE_END_REACHED"&&result.state!="RELEASED_WAITING_FOR_NEXT_WAYPOINT") return true;
+            controller->released=true;
+        } else if (published_hold) return true;
+        response.success=true;
+        response.message=current_waypoint.identity;
+        return true;
+    }
 public:
     Node() {
         bool latch=false; std::string goal_topic,waypoint_topic;
         private_nh.param("latch",latch,false);
         private_nh.param("frame_id",frame,std::string("map"));
         private_nh.param("robot_base_frame",base,std::string("base_link"));
+        private_nh.param("default_goal_radius",default_goal_radius,1.0f);
         private_nh.param("pose_topic",goal_topic,std::string("move_base_simple/goal"));
         private_nh.param("waypoint_topic",waypoint_topic,std::string("waypoint"));
         private_nh.param("use_queue_wait",queue_enabled,false);
@@ -1624,6 +1664,7 @@ public:
             [this](const nav_msgs::OccupancyGrid::ConstPtr& m) { onMap("constraint",m); }));
         release_service=nh.advertiseService("/queue_wait/release",&Node::release,this);
         check_waypoint_stop_service=nh.advertiseService("/queue_wait/check_waypoint_stop",&Node::checkWaypointStop,this);
+        advance_service=nh.advertiseService("/queue_wait/advance",&Node::advance,this);
         timer=nh.createTimer(ros::Duration(queue_wait::Controller::control_period),&Node::tick,this);
     }
     ~Node() { if (queue_enabled) stop(); }
