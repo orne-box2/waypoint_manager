@@ -59,9 +59,9 @@ waypoint_reconfigure_config:
      end_id: registed_joy_5a2678ce1a654647a30f85c4c5150810
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba9  # ルート 427 - 431
+   - name: crossing_queue_tsukuba9  # ルート 427 - 437
      start_id: registed_joy_9a6e9e3b4bbe4eb987cc9b4a8ec3adaa
-     end_id: registed_joy_7da8afb9051b488ab83c538c1f0cd95d
+     end_id: registed_joy_fc24d9ca13134e2fa4d7f709a19fb5f5
      queue_wait: true
      properties: []
    - name: crossing_queue_tsukuba10  # ルート 471 - 472
