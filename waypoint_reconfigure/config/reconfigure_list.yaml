@@ -11,13 +11,13 @@ waypoint_reconfigure_config:
     rejoin_speed: 0.1
     rejoin_max_lateral_deviation: 0.38
     detection_distance: 0.5
-    detection_half_width: 0.35
+    detection_half_width: 0.33
     resume_distance: 0.8
     clear_duration: 2.0
-    avoidance_wait: 90.0
-    avoidance_max_offset: 0.45
+    avoidance_wait: 60.0
+    avoidance_max_offset: 0.3
     avoidance_obstacle_max_diagonal: 0.45
-    queue_center_half_width: 0.01
+    queue_center_half_width: 0.1
   areas:
    - name: crossing_queue_tsukuba1  # ルート 76 - 79
      start_id: registed_joy_af27c57cca3b430b8bc10bd522683620
