@@ -922,27 +922,41 @@ public:
         auto target=z.path.pointAt(std::min(q.along+p["lookahead"],target_end));
         double error=wrap(std::atan2(target.y-pose->y,target.x-pose->x)-pose->yaw);
         double angular=std::max(-p["max_angular"],std::min(p["max_angular"],1.5*error));
-        double available=std::max(0.0,std::min(remaining-p["stop_margin"],gap-p["detection_distance"]));
+        const double front_travel=gap-p["detection_distance"];
+        double available=std::max(0.0,std::min(remaining-p["stop_margin"],front_travel));
         available=std::max(0.0,std::min(available,stop_remaining));
         available=std::max(0.0,std::min(available,queue_gap));
         double speed=std::min(p["max_speed"],std::sqrt(2*p["deceleration"]*available));
         speed=std::min(speed,available/approachTime());
         speed*=std::max(0.0,std::cos(error)); if (std::abs(error)>.6) speed=0;
+        constexpr double min_candidate_speed=1e-5;
+        const bool aligned=std::abs(error)<.05;
+        if (gap<p["resume_distance"]&&front_travel<=available&&speed<min_candidate_speed&&aligned) {
+            waiting=true;
+            return waitForDetour(now,*pose,*scan,collision,target_end,gap,"QUEUE_WAIT");
+        }
         const double allowed_lateral=rejoining?std::max(normal_lateral,q.lateral):normal_lateral;
-        std::vector<Point> nearby_scan;
         if (rejoining) {
             speed=std::min(speed,p["rejoin_speed"]);
             if (std::abs(error)>.3) speed=0;
             angular=std::max(-.25,std::min(.25,angular));
-            double scan_radius=0;
-            for (auto v:footprint) scan_radius=std::max(scan_radius,std::hypot(v.x,v.y));
-            scan_radius+=speed*(std::max(p["prediction_time"],speed/p["deceleration"]+control_period)+.05)+.05;
-            for (auto point:*scan) if (std::hypot(point.x-pose->x,point.y-pose->y)<=scan_radius)
-                nearby_scan.push_back(point);
+        }
+        const double scan_margin=rejoining?.05:0.;
+        double footprint_radius=0;
+        for (auto v:footprint) footprint_radius=std::max(footprint_radius,std::hypot(v.x,v.y));
+        footprint_radius+=scan_margin;
+        const double footprint_radius_squared=footprint_radius*footprint_radius;
+        const double scan_radius=footprint_radius+
+            speed*(std::max(p["prediction_time"],speed/p["deceleration"]+control_period)+.05);
+        const double scan_radius_squared=scan_radius*scan_radius;
+        std::vector<Point> nearby_scan;
+        for (auto point:*scan) {
+            const double dx=point.x-pose->x,dy=point.y-pose->y;
+            if (dx*dx+dy*dy<=scan_radius_squared) nearby_scan.push_back(point);
         }
         auto feasible=[&](double candidate) {
             if (rejoin_trajectory) rejoin_trajectory->clear();
-            if (candidate<1e-5&&std::abs(error)<.05) return false;
+            if (candidate<min_candidate_speed&&aligned) return false;
             Pose prediction=*pose;
             double horizon=std::max(p["prediction_time"],candidate/p["deceleration"]+control_period);
             double dt=std::min(.05,.5*p["max_lateral_deviation"]/std::max(candidate,.01));
@@ -951,22 +965,23 @@ public:
                 if (projected.lateral>allowed_lateral+1e-8||
                     (!z.has_stop_line&&projected.along>z.path.length)||
                     boundary(prediction)<p["stop_margin"]||!collision(prediction,footprint)) return false;
-                if (rejoining) {
-                    if (projected.along<q.along-.005||projected.along>target_end||
-                        !movingClear(prediction,i*dt,now)) return false;
-                    for (auto point:nearby_scan) if (!pointClear(prediction,point,.05)) return false;
+                if (rejoining&&(projected.along<q.along-.005||projected.along>target_end||
+                    !movingClear(prediction,i*dt,now))) return false;
+                for (auto point:nearby_scan) {
+                    const double dx=point.x-prediction.x,dy=point.y-prediction.y;
+                    if (dx*dx+dy*dy<=footprint_radius_squared&&!pointClear(prediction,point,scan_margin)) return false;
                 }
                 for (auto v:footprint) {
                     auto vertex=z.path.project(transform(v,prediction));
                     if (vertex.lateral>p["corridor_half_width"]||vertex.along>queue_limit) return false;
                 }
-                if (rejoining&&rejoin_trajectory&&candidate>=1e-5)
+                if (rejoining&&rejoin_trajectory&&candidate>=min_candidate_speed)
                     rejoin_trajectory->push_back({prediction.x,prediction.y});
                 prediction.x+=candidate*std::cos(prediction.yaw)*dt;
                 prediction.y+=candidate*std::sin(prediction.yaw)*dt;
                 prediction.yaw=wrap(prediction.yaw+angular*dt);
             }
-            return !rejoining||candidate<1e-5||
+            return !rejoining||candidate<min_candidate_speed||
                 z.path.project({prediction.x,prediction.y}).lateral+1e-3<q.lateral;
         };
         bool safe=false;
