@@ -305,7 +305,7 @@ waypoint_server:
       euler_angles:
         x: 0
         y: 0
-        z: -0.4020827
+        z: -0.6973354
       properties:
         - key: stop
           value: true
@@ -2816,7 +2816,7 @@ waypoint_server:
       euler_angles:
         x: 0
         y: 0
-        z: -2.416363
+        z: -2.093599
       properties:
         - key: stop
           value: true
@@ -3188,8 +3188,8 @@ waypoint_server:
         z: 2.311182
     - id: registed_joy_2a50941e88bd415f96fedb72953fac38
       position:
-        x: -202.74
-        y: 236.7897
+        x: -202.7984
+        y: 236.9277
         z: -3
       euler_angles:
         x: 0
@@ -4970,8 +4970,8 @@ waypoint_server:
         z: -0.894133
     - id: registed_joy_6f73ca2641914babaa24c10d82c91aee
       position:
-        x: -203.9188
-        y: 235.7199
+        x: -203.989
+        y: 235.7499
         z: -3
       euler_angles:
         x: 0
@@ -5186,8 +5186,8 @@ waypoint_server:
         z: -2.373779
     - id: registed_joy_c5d0102f9afe5ebc22d7f66820f91a1d
       position:
-        x: -247.0717
-        y: -34.45459
+        x: -245.645
+        y: -34.28307
         z: -3
       euler_angles:
         x: 0
@@ -5310,3 +5310,30 @@ waypoint_server:
         x: 0
         y: 0
         z: -2.566616
+    - id: registed_joy_7e640e53366cd3e1858e6e65f4903d15
+      position:
+        x: -245.548
+        y: -36.11667
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 3.095302
+    - id: registed_joy_f95f3207640c52628f606316230ef91a
+      position:
+        x: -246.063
+        y: -37.03392
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 2.550269
+    - id: registed_joy_5f51340e50522246fc11e9de103aa82c
+      position:
+        x: -247.0231
+        y: -37.08968
+        z: -3
+      euler_angles:
+        x: 0
+        y: 0
+        z: 2.343174
