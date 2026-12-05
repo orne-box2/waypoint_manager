@@ -1,3 +1,4 @@
+# 旧ルート用の区間設定。ウェイポイントIDは当時のルートに対応する。
 waypoint_reconfigure_config:
   version: 1.0.0
   name: "description"

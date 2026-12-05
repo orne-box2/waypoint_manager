@@ -1,3 +1,4 @@
+# つくばのルート番号は config/routes/tsukuba261003_edited_2.yaml の並び（0始まり）。
 waypoint_reconfigure_config:
   version: 1.0.0
   name: "description"
@@ -19,91 +20,94 @@ waypoint_reconfigure_config:
     avoidance_obstacle_max_diagonal: 0.45
     queue_center_half_width: 0.1
   areas:
-   - name: crossing_queue_tsukuba1  # ルート 76 - 79
+   - name: crossing_queue_tsukuba1  # ルート 80 - 83
      start_id: registed_joy_af27c57cca3b430b8bc10bd522683620
      end_id: registed_joy_78cd0bad55484df9aadc5a646aca5c5f
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba2  # ルート 85 - 86
+   - name: crossing_queue_tsukuba2  # ルート 89 - 90
      start_id: registed_joy_5d720a980f87466fa8a5c66438f150a1
      end_id: registed_joy_c60f0137436c49f6bdf5a928f56f2c1f
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba3  # ルート 98 - 99
+   - name: crossing_queue_tsukuba3  # ルート 102 - 103
      start_id: registed_joy_0f357d35e3964c25adafcaea3d6821d7
      end_id: registed_joy_773b78802d1b4f14a6f5bd9ab6b82c29
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba4  # ルート 103 - 104
+   - name: crossing_queue_tsukuba4  # ルート 107 - 108
      start_id: registed_joy_11372133e9824744a49b584a20cc9b8c
      end_id: registed_joy_7d9383594237459daadf44ffe0b4b2f2
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba5  # ルート 133 - 135
+   - name: crossing_queue_tsukuba5  # ルート 137 - 139
      start_id: registed_joy_089290fecde94066b6c6057aa12bd43c
      end_id: registed_joy_fcd00715b04e49d0bd3c1947452fcffa
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba6  # ルート 151 - 157
+   - name: crossing_queue_tsukuba6  # ルート 155 - 161
      start_id: registed_joy_5871c6275225465c9f7e37d8577cee9b
+     # start_id: registed_joy_22f9bb3076fb44a7a5a1571de945ed1b  # ルート 153 - 161 に切り替える場合
      end_id: registed_joy_240864bc046a493497d763e6233036f9
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba7  # ルート 235 - 236
+   - name: crossing_queue_tsukuba7  # ルート 242 - 243
      start_id: registed_joy_9cf64435c3b64c12b8640b19d1e7e717
      end_id: registed_joy_1031af97a5c84a5396e86f26698661fd
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba8  # ルート 353 - 354
+   - name: crossing_queue_tsukuba8  # ルート 361 - 362
      start_id: registed_joy_caaa00a9500a49a0ba38fa283b670761
      end_id: registed_joy_5a2678ce1a654647a30f85c4c5150810
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba9  # ルート 427 - 437
+   - name: crossing_queue_tsukuba9  # ルート 435 - 445
      start_id: registed_joy_9a6e9e3b4bbe4eb987cc9b4a8ec3adaa
+     # start_id: registed_joy_39309b5c07d842a8b65882b223ff63dc  # ルート 434 - 445 に切り替える場合
      end_id: registed_joy_fc24d9ca13134e2fa4d7f709a19fb5f5
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba10  # ルート 471 - 472
+   - name: crossing_queue_tsukuba10  # ルート 479 - 480
      start_id: registed_joy_2f071df02fca46a1899fa8b41e858469
      end_id: registed_joy_5d4fccdfa5d54352a2451f2791ada825
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba11  # ルート 515 - 516
+   - name: crossing_queue_tsukuba11  # ルート 523 - 524
      start_id: registed_joy_c2a20d936fbd498c8f3fd07faffb6342
      end_id: registed_joy_b7231d58aac54a39b5f7807f830c1eb7
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba12  # ルート 521 - 522
+   - name: crossing_queue_tsukuba12  # ルート 529 - 530
      start_id: registed_joy_7b25245472874d14aa797dde87f37af6
      end_id: registed_joy_9136de1c641942bcb50ad49e1eaf9586
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba13  # ルート 532 - 535
+   - name: crossing_queue_tsukuba13  # ルート 540 - 543
      start_id: registed_joy_fbd5a536838343e691fb44049355e4eb
      end_id: registed_joy_fc2381e2eda943a8945cdf5a597f424c
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba14  # ルート 544 - 547
+   - name: crossing_queue_tsukuba14  # ルート 552 - 555
      start_id: registed_joy_27bb8367688e4edd974eef9a1be140f2
      end_id: registed_joy_82e69d058d2c4274824675f4439bfc0e
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba15  # ルート 56 - 64
+   - name: crossing_queue_tsukuba15  # ルート 60 - 68
      start_id: registed_joy_bfde19a74cf4435caa02a214625859d8
      end_id: registed_joy_bc53a8fcf4424ec9880f3d148c4fa6ce
      queue_wait: true
      properties: []
-   - name: crossing_queue_tsukuba16  # ルート 286 - 321
+   - name: crossing_queue_tsukuba16  # ルート 293 - 329
      start_id: registed_joy_2cfe015c187845fcb014a4ff7d64bf28
      end_id: registed_joy_210227e724904e8f95a6a545581c1c70
      queue_wait: true
      properties: []
-   - name: crossing_queue_3F
+   - name: crossing_queue_3F  # 3Fルート 3 - 4
      start_id: registed_0_1791692525785207549
      end_id: registed_0_1791688376624122478
      queue_wait: false
      properties: []
+   # 旧ルート用の区間
    - name: "2to6_saka"
      start_id: registed_0_1773749190996855168
      end_id: registed_0_1650549739750079712
